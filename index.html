@@ -1,0 +1,1582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AES Crypto Tool</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 40px 20px;
+        background: #090b12;
+        color: #e5e7eb;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+
+    .container {
+        max-width: 760px;
+        margin: auto;
+    }
+
+    .header {
+        margin-bottom: 30px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+        letter-spacing: -0.8px;
+        margin: 0 0 8px;
+        color: #fff;
+    }
+
+    .header p {
+        color: #858da3;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Tabs */
+
+    .tabs {
+        display: flex;
+        width: 100%;
+        background: #141824;
+        border: 1px solid #252b3b;
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 25px;
+    }
+
+    .tab {
+        width: 50%;
+        padding: 13px;
+        background: transparent;
+        border: none;
+        color: #858da3;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 7px;
+        transition: 0.2s;
+    }
+
+    .tab.active {
+        background: #29334b;
+        color: #fff;
+        box-shadow: 0 2px 8px #0005;
+    }
+
+    .tab:hover:not(.active) {
+        color: white;
+        background: #1d2433;
+    }
+
+    /* Cards */
+
+    .panel {
+        background: #111520;
+        border: 1px solid #252b3b;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 650;
+        color: #f3f4f6;
+        margin-bottom: 18px;
+    }
+
+    .field {
+        margin-bottom: 22px;
+    }
+
+    .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .field-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 9px;
+        gap: 10px;
+    }
+
+    label {
+        font-size: 13px;
+        color: #c4c9d6;
+        font-weight: 600;
+    }
+
+    .hint {
+        font-size: 11px;
+        color: #737d94;
+    }
+
+    /* Input tabs */
+
+    .input-methods {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .method {
+        padding: 7px 12px;
+        border: 1px solid #30384c;
+        border-radius: 6px;
+        background: #171d2a;
+        color: #8993a9;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .method.active {
+        background: #222e49;
+        border-color: #5274c9;
+        color: #a9c2ff;
+    }
+
+    textarea, input[type="text"], input[type="password"] {
+        width: 100%;
+        background: #0b0f19;
+        border: 1px solid #30384b;
+        border-radius: 8px;
+        padding: 13px;
+        color: #e5e7eb;
+        font-family: monospace;
+        font-size: 13px;
+        outline: none;
+        transition: border 0.2s;
+    }
+
+    /* Password visibility control: fixed-size, high-contrast and always visible. */
+    .password-input-wrap {
+        position: relative;
+        width: 100%;
+    }
+
+    .password-input-wrap input[type="password"],
+    .password-input-wrap input[type="text"] {
+        width: 100%;
+        padding-right: 52px;
+    }
+
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid #59647a;
+        border-radius: 7px;
+        background: #20283a;
+        color: #fff;
+        cursor: pointer;
+        z-index: 2;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .password-toggle:hover,
+    .password-toggle:focus-visible {
+        background: #35415a;
+        border-color: #fff;
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+
+    .password-toggle svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .password-toggle .eye-off-icon {
+        display: none;
+    }
+
+    .password-toggle[aria-pressed="true"] .eye-icon {
+        display: none;
+    }
+
+    .password-toggle[aria-pressed="true"] .eye-off-icon {
+        display: block;
+    }
+
+    textarea:focus, input:focus {
+        border-color: #6488e8;
+    }
+
+    textarea {
+        min-height: 125px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    textarea::placeholder, input::placeholder {
+        color: #505a70;
+    }
+
+    /* File upload */
+
+    .file-upload {
+        border: 1px dashed #3b4660;
+        background: #0c111d;
+        border-radius: 8px;
+        padding: 25px 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .file-upload:hover {
+        border-color: #6488e8;
+        background: #111a2b;
+    }
+
+    .file-upload input {
+        display: none;
+    }
+
+    .upload-icon {
+        font-size: 23px;
+        margin-bottom: 8px;
+    }
+
+    .upload-text {
+        font-size: 13px;
+        color: #c5ccdc;
+    }
+
+    .upload-hint {
+        font-size: 11px;
+        color: #69758e;
+        margin-top: 5px;
+    }
+
+    .file-name {
+        color: #91b4ff;
+        font-size: 12px;
+        margin-top: 10px;
+        word-break: break-all;
+    }
+
+    .filename-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 14px;
+        color: #c4c9d6;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .filename-option input {
+        width: 16px;
+        height: 16px;
+        accent-color: #6488e8;
+        flex: 0 0 auto;
+    }
+
+    .filename-warning {
+        margin-top: 8px;
+        padding: 9px 11px;
+        border: 1px solid #76552b;
+        border-radius: 7px;
+        background: #21190f;
+        color: #f0c98e;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* ------------- */
+
+
+    .file-upload {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-height: 145px;
+        box-sizing: border-box;
+
+        border: 1px dashed #3b4660;
+        background: #0c111d;
+        border-radius: 8px;
+        padding: 20px;
+
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .file-upload:hover {
+        border-color: #6488e8;
+        background: #111a2b;
+    }
+
+    .file-upload input {
+        display: none;
+    }
+
+    .file-upload > div {
+        width: 100%;
+    }
+    #enc-key-file,
+    #enc-data-file,
+    #dec-key-file,
+    #dec-data-file {
+        width: 100%;
+    }
+
+
+    /* Validation */
+
+    .validation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 11px;
+    }
+
+    .validation.valid {
+        color: #55d6a0;
+    }
+
+    .validation.invalid {
+        color: #ff7373;
+    }
+
+    .validation.neutral {
+        color: #778198;
+    }
+
+    /* Buttons */
+
+    .action-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(110deg, #4c6ee8, #8058db);
+        color: white;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .action-button:hover {
+        filter: brightness(1.15);
+        transform: translateY(-1px);
+    }
+
+    /* Output */
+
+    .output {
+        min-height: 150px;
+        background: #090d16;
+    }
+
+    .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .copy-button {
+        background: #20283a;
+        border: 1px solid #303b54;
+        color: #a9bce9;
+        border-radius: 6px;
+        padding: 6px 11px;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    @media (max-width: 500px) {
+        body {
+            padding: 25px 12px;
+        }
+
+        .panel {
+            padding: 17px;
+        }
+
+        .header h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Crypto Toolkit</h1>
+        <p>AES-256 encryption and decryption utility</p>
+    </div>
+
+    <!-- Main tabs -->
+
+    <div class="tabs">
+        <button class="tab active" data-tab="encrypt">
+            Encrypt
+        </button>
+        <button class="tab" data-tab="decrypt">
+            Decrypt
+        </button>
+    </div>
+
+    <!-- ENCRYPT -->
+
+    <div id="encrypt-panel">
+
+        <div class="panel">
+            <div class="panel-title">Encryption key</div>
+
+            <div class="input-methods">
+                <button class="method" data-target="enc-key" data-method="text">Text</button>
+                <button class="method active" data-target="enc-key" data-method="paste">Paste HEX</button>
+                <button class="method" data-target="enc-key" data-method="file">Load file</button>
+            </div>
+
+            <div id="enc-key-text" class="hidden">
+                <div class="password-input-wrap">
+                    <input
+                        type="password"
+                        id="enc-key-text-input"
+                        placeholder="Enter your password..."
+                        autocomplete="off"
+                    >
+                    <button class="password-toggle" type="button" data-password-target="enc-key-text-input"
+                            aria-label="Show password" aria-pressed="false" title="Show password">
+                        <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.3 3.8-.8"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="enc-key-paste">
+                <textarea class="hex-input" id="enc-key" placeholder="Paste your hexadecimal key here..."></textarea>
+                <div class="validation neutral" id="enc-key-status">
+                    <span>Waiting for input</span>
+                    <span>0 bytes</span>
+                </div>
+            </div>
+
+            <div id="enc-key-file" class="hidden">
+                <label class="file-upload">
+                    <input type="file" id="enc-key-file-input">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to select a key file</div>
+                    <div class="upload-hint">Binary or text file</div>
+                    <div class="file-name" id="enc-key-file-name"></div>
+                </label>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Content to encrypt</div>
+
+            <div class="input-methods">
+                <button class="method active" data-target="enc-data" data-method="paste">Paste HEX</button>
+                <button class="method" data-target="enc-data" data-method="file">Load file</button>
+            </div>
+
+            <div id="enc-data-paste">
+                <textarea class="hex-input" id="enc-data" placeholder="Paste hexadecimal content here..."></textarea>
+                <div class="validation neutral" id="enc-data-status">
+                    <span>Waiting for input</span>
+                    <span>0 bytes</span>
+                </div>
+            </div>
+
+            <div id="enc-data-file" class="hidden">
+                <label class="file-upload">
+                    <input type="file" id="enc-data-file-input">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to select a file</div>
+                    <div class="upload-hint">Binary or text file</div>
+                    <div class="file-name" id="enc-data-file-name"></div>
+                </label>
+                <label class="filename-option">
+                    <input type="checkbox" id="include-original-filename" checked>
+                    <span>Include original filename in encrypted record</span>
+                </label>
+                <div class="hint">When enabled, decryption will use this filename for the downloaded file.</div>
+                <div class="filename-warning" role="note">
+                    Privacy warning: The original filename is stored as unencrypted metadata. Anyone who can inspect the encrypted file can read it. Renaming the encrypted file does not hide the original filename stored inside it.
+                </div>
+            </div>
+        </div>
+
+        <button class="action-button" id="encrypt-button">
+            Encrypt content →
+        </button>
+
+    </div>
+
+    <!-- DECRYPT -->
+
+    <div id="decrypt-panel" class="hidden">
+
+        <div class="panel">
+            <div class="panel-title">Encryption key</div>
+
+            <div class="input-methods">
+                <button class="method" data-target="dec-key" data-method="text">Text</button>
+                <button class="method active" data-target="dec-key" data-method="paste">Paste HEX</button>
+                <button class="method" data-target="dec-key" data-method="file">Load file</button>
+            </div>
+
+            <div id="dec-key-text" class="hidden">
+                <div class="password-input-wrap">
+                    <input
+                        type="password"
+                        id="dec-key-text-input"
+                        placeholder="Enter your password..."
+                        autocomplete="off"
+                    >
+                    <button class="password-toggle" type="button" data-password-target="dec-key-text-input"
+                            aria-label="Show password" aria-pressed="false" title="Show password">
+                        <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.3 3.8-.8"/></svg>
+                    </button>
+                </div>
+                <div class="hint" style="margin-top:8px">
+                    Use this option only when the encrypted record was created with a text password.
+                </div>
+            </div>
+
+            <div id="dec-key-paste">
+                <textarea class="hex-input" id="dec-key" placeholder="Paste your hexadecimal key here..."></textarea>
+                <div class="validation neutral" id="dec-key-status">
+                    <span>Waiting for input</span>
+                    <span>0 bytes</span>
+                </div>
+            </div>
+
+            <div id="dec-key-file" class="hidden">
+                <label class="file-upload">
+                    <input type="file" id="dec-key-file-input">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to select a key file</div>
+                    <div class="upload-hint">Binary or text file</div>
+                    <div class="file-name" id="dec-key-file-name"></div>
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Content to decrypt</div>
+
+            <div class="input-methods">
+                <button class="method active" data-target="dec-data" data-method="paste">Paste HEX</button>
+                <button class="method" data-target="dec-data" data-method="file">Load file</button>
+            </div>
+
+            <div id="dec-data-paste">
+                <textarea class="hex-input" id="dec-data" placeholder="Paste encrypted hexadecimal content here..."></textarea>
+                <div class="validation neutral" id="dec-data-status">
+                    <span>Waiting for input</span>
+                    <span>0 bytes</span>
+                </div>
+            </div>
+
+            <div id="dec-data-file" class="hidden">
+                <label class="file-upload">
+                    <input type="file" id="dec-data-file-input">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to select an encrypted file</div>
+                    <div class="upload-hint">Binary or text file</div>
+                    <div class="file-name" id="dec-data-file-name"></div>
+                </label>
+            </div>
+        </div>
+
+        <button class="action-button" id="decrypt-button">
+            Decrypt content →
+        </button>
+
+    </div>
+
+    <!-- OUTPUT -->
+
+    <div class="panel" style="margin-top:25px">
+        <div class="output-header">
+            <div class="panel-title" style="margin:0">Output</div>
+            <div style="display:flex; gap:8px">
+                <button class="copy-button" id="copy-button">Copy output</button>
+                <button class="copy-button" id="download-button">↓ Download</button>
+            </div>
+        </div>
+        <textarea id="output" class="output" readonly placeholder="Your result will appear here..."></textarea>
+        <div id="output-status" class="validation neutral"></div>
+    </div>
+
+</div>
+
+<script>
+
+"use strict";
+
+const CryptoToolkit = (() => {
+
+    // =============================
+    // BYTE UTILITIES
+    // =============================
+
+    function toBytes(value) {
+        if (value instanceof Uint8Array) return value;
+        if (value instanceof ArrayBuffer) return new Uint8Array(value);
+        return new Uint8Array(value);
+    }
+
+    function concatBytes(...arrays) {
+        const length = arrays.reduce(
+            (sum, array) => sum + array.length, 0
+        );
+
+        const result = new Uint8Array(length);
+        let offset = 0;
+
+        for (const array of arrays) {
+            result.set(array, offset);
+            offset += array.length;
+        }
+
+        return result;
+    }
+
+    function hexToBytes(hex) {
+        const clean = hex.replace(/\s+/g, "");
+
+        if (!/^[0-9a-f]*$/i.test(clean)) {
+            throw new Error("Invalid hexadecimal characters.");
+        }
+
+        if (clean.length % 2 !== 0) {
+            throw new Error("Incomplete hexadecimal byte.");
+        }
+
+        const result = new Uint8Array(clean.length / 2);
+
+        for (let i = 0; i < result.length; i++) {
+            result[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+
+        return result;
+    }
+
+    function bytesToHex(data) {
+        return Array.from(toBytes(data))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+    }
+
+    function requireWebCrypto() {
+        if (!globalThis.crypto?.subtle) {
+            throw new Error(
+                "Web Crypto is unavailable. Open this application through HTTPS or localhost."
+            );
+        }
+    }
+
+
+    // =============================
+    // RANDOM BYTES
+    // =============================
+
+    function randomBytes(length) {
+        requireWebCrypto();
+
+        return crypto.getRandomValues(
+            new Uint8Array(length)
+        );
+    }
+
+
+    // =============================
+    // PBKDF2
+    // =============================
+
+    async function deriveKey(password, params) {
+        requireWebCrypto();
+
+        if (!params || typeof params !== "object") {
+            throw new Error("Missing KDF parameters.");
+        }
+
+        if (params.hash_name !== "sha256") {
+            throw new Error(
+                `Unsupported hash algorithm: ${params.hash_name}`
+            );
+        }
+
+        const iterations = Number(params.iterations);
+        const dklen = Number(params.dklen);
+        const salt = hexToBytes(params.salt);
+
+        if (!Number.isSafeInteger(iterations) || iterations < 1) {
+            throw new Error("Invalid PBKDF2 iteration count.");
+        }
+
+        if (dklen !== 32) {
+            throw new Error("AES-256 requires a 32-byte key.");
+        }
+
+        if (salt.length !== 16) {
+            throw new Error("Invalid PBKDF2 salt length.");
+        }
+
+        const passwordBytes = new TextEncoder().encode(password);
+
+        const material = await crypto.subtle.importKey(
+            "raw",
+            passwordBytes,
+            "PBKDF2",
+            false,
+            ["deriveBits"]
+        );
+
+        const derived = await crypto.subtle.deriveBits(
+            {
+                name: "PBKDF2",
+                salt,
+                iterations,
+                hash: "SHA-256"
+            },
+            material,
+            dklen * 8
+        );
+
+        return new Uint8Array(derived);
+    }
+
+
+    // =============================
+    // AES-256-GCM
+    // =============================
+
+    async function encryptAES256(data, key, nonce) {
+        requireWebCrypto();
+
+        if (key.length !== 32) {
+            throw new Error("AES-256 requires a 32-byte key.");
+        }
+
+        if (nonce.length !== 12) {
+            throw new Error("AES-GCM requires a 12-byte nonce.");
+        }
+
+        const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            key,
+            { name: "AES-GCM" },
+            false,
+            ["encrypt"]
+        );
+
+        const encrypted = await crypto.subtle.encrypt(
+            {
+                name: "AES-GCM",
+                iv: nonce,
+                tagLength: 128
+            },
+            cryptoKey,
+            data
+        );
+
+        return new Uint8Array(encrypted);
+    }
+
+    async function decryptAES256(data, key, nonce) {
+        requireWebCrypto();
+
+        if (key.length !== 32) {
+            throw new Error("AES-256 requires a 32-byte key.");
+        }
+
+        if (nonce.length !== 12) {
+            throw new Error("Invalid AES-GCM nonce.");
+        }
+
+        const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            key,
+            { name: "AES-GCM" },
+            false,
+            ["decrypt"]
+        );
+
+        try {
+            const decrypted = await crypto.subtle.decrypt(
+                {
+                    name: "AES-GCM",
+                    iv: nonce,
+                    tagLength: 128
+                },
+                cryptoKey,
+                data
+            );
+
+            return new Uint8Array(decrypted);
+
+        } catch {
+            throw new Error(
+                "Decryption failed. Incorrect password/key or corrupted data."
+            );
+        }
+    }
+
+
+    // =============================
+    // ENCRYPT
+    // =============================
+
+    async function encrypt(data, keyInput, settings = {}) {
+        data = toBytes(data);
+
+        let key;
+        let kdf = null;
+
+        if (keyInput.type === "text") {
+
+            const salt = randomBytes(16);
+
+            const params = {
+                hash_name: settings.hash_name || "sha256",
+                salt: bytesToHex(salt),
+                iterations: Number(settings.iterations ?? 1000000),
+                dklen: Number(settings.dklen ?? 32)
+            };
+
+            key = await deriveKey(keyInput.value, params);
+
+            kdf = {
+                name: "pbkdf2_hmac",
+                params
+            };
+
+        } else if (
+            keyInput.type === "hex" ||
+            keyInput.type === "file"
+        ) {
+
+            key = toBytes(keyInput.value);
+
+            if (key.length !== 32) {
+                throw new Error(
+                    "Raw AES-256 keys must contain exactly 32 bytes."
+                );
+            }
+
+        } else {
+            throw new Error("Unknown key input method.");
+        }
+
+        const nonce = randomBytes(12);
+
+        const ciphertext = await encryptAES256(
+            data,
+            key,
+            nonce
+        );
+
+        const encryption = {
+            name: "AES256",
+            params: {
+                nonce: bytesToHex(nonce)
+            }
+        };
+
+        if (kdf !== null) {
+            encryption.kdf = kdf;
+        }
+
+        return {
+            data: ciphertext,
+            encryption
+        };
+    }
+
+
+    // =============================
+    // DECRYPT
+    // =============================
+
+    async function decrypt(data, encryption, keyInput) {
+        data = toBytes(data);
+
+        if (!encryption || encryption.name !== "AES256") {
+            throw new Error(
+                "Missing or unsupported encryption metadata."
+            );
+        }
+
+        if (!encryption.params) {
+            throw new Error("Missing encryption parameters.");
+        }
+
+        const hasKDF = Object.prototype.hasOwnProperty.call(
+            encryption,
+            "kdf"
+        ) && encryption.kdf !== null;
+
+        const isText = keyInput.type === "text";
+        const isRaw = keyInput.type === "hex" ||
+                      keyInput.type === "file";
+
+        // Enforce key type compatibility.
+
+        if (hasKDF && !isText) {
+            throw new Error(
+                "This encrypted file uses a KDF. Select Text and provide your password."
+            );
+        }
+
+        if (!hasKDF && isText) {
+            throw new Error(
+                "This encrypted file does not use a KDF. Provide a raw HEX or binary key."
+            );
+        }
+
+        let key;
+
+        if (hasKDF) {
+
+            if (encryption.kdf.name !== "pbkdf2_hmac") {
+                throw new Error(
+                    `Unknown KDF method: ${encryption.kdf.name}`
+                );
+            }
+
+            key = await deriveKey(
+                keyInput.value,
+                encryption.kdf.params
+            );
+
+        } else if (isRaw) {
+
+            key = toBytes(keyInput.value);
+
+            if (key.length !== 32) {
+                throw new Error(
+                    "Raw AES-256 keys must contain exactly 32 bytes."
+                );
+            }
+
+        } else {
+            throw new Error("Invalid key input method.");
+        }
+
+        const nonce = hexToBytes(encryption.params.nonce);
+
+        if (nonce.length !== 12) {
+            throw new Error("Invalid encryption nonce.");
+        }
+
+        return decryptAES256(data, key, nonce);
+    }
+
+
+    // =============================
+    // CUSTOM RECORD FORMAT
+    // Equivalent to Python _write_size
+    // =============================
+
+    function writeSize(value) {
+        if (!Number.isSafeInteger(value) || value < 0) {
+            throw new Error("Invalid size.");
+        }
+
+        const result = [];
+
+        while (value >= 254) {
+            result.push(255);
+            value -= 254;
+        }
+
+        result.push(value + 1);
+        result.push(0);
+
+        return new Uint8Array(result);
+    }
+
+
+    // Equivalent to Python _read_size
+
+    function readSize(data, state) {
+        let result = 0;
+
+        while (state.offset < data.length) {
+            const byte = data[state.offset++];
+
+            if (byte === 0) {
+                return result;
+            }
+
+            result += byte - 1;
+
+            if (!Number.isSafeInteger(result)) {
+                throw new Error("Invalid record size.");
+            }
+        }
+
+        throw new Error("Could not find stop byte in size.");
+    }
+
+
+    // Equivalent to Python _read
+
+    function readPart(data, state) {
+        const sizeLength = readSize(data, state);
+
+        if (sizeLength < 1) {
+            throw new Error("Invalid size encoding.");
+        }
+
+        if (state.offset + sizeLength > data.length) {
+            throw new Error("Unexpected end of record.");
+        }
+
+        let size = 0;
+
+        for (let i = 0; i < sizeLength; i++) {
+            size = size * 256 + data[state.offset++];
+        }
+
+        if (!Number.isSafeInteger(size)) {
+            throw new Error("Record is too large.");
+        }
+
+        if (state.offset + size > data.length) {
+            throw new Error("Unexpected end of record.");
+        }
+
+        const result = data.slice(
+            state.offset,
+            state.offset + size
+        );
+
+        state.offset += size;
+
+        return result;
+    }
+
+
+    // =============================
+    // DUMP RECORD
+    // Equivalent to Python dump_record
+    // =============================
+
+    function dumpRecord(record) {
+        const encoder = new TextEncoder();
+        const parts = [];
+
+        for (const [key, value] of Object.entries(record)) {
+
+            const keyBytes = encoder.encode(key);
+
+            let valueBytes;
+
+            if (
+                value instanceof Uint8Array ||
+                value instanceof ArrayBuffer
+            ) {
+
+                valueBytes = concatBytes(
+                    new Uint8Array([0]),
+                    toBytes(value)
+                );
+
+            } else {
+
+                valueBytes = concatBytes(
+                    new Uint8Array([1]),
+                    encoder.encode(JSON.stringify(value))
+                );
+
+            }
+
+            for (const part of [keyBytes, valueBytes]) {
+
+                const sizeBytes = new Uint8Array(
+                    part.length === 0 ? [0] :
+                    hexToBytes(
+                        part.length.toString(16).padStart(
+                            part.length.toString(16).length +
+                            (part.length.toString(16).length % 2),
+                            "0"
+                        )
+                    )
+                );
+
+                parts.push(
+                    writeSize(sizeBytes.length),
+                    sizeBytes,
+                    part
+                );
+
+            }
+        }
+
+        return concatBytes(...parts);
+    }
+
+
+    // =============================
+    // LOAD RECORD
+    // Equivalent to Python load_record
+    // =============================
+
+    function loadRecord(data) {
+        data = toBytes(data);
+
+        const decoder = new TextDecoder("utf-8", {
+            fatal: true
+        });
+
+        const state = { offset: 0 };
+        const result = {};
+
+        while (state.offset < data.length) {
+
+            const keyBytes = readPart(data, state);
+            const valueBytes = readPart(data, state);
+
+            const key = decoder.decode(keyBytes);
+
+            if (valueBytes.length === 0) {
+                throw new Error("Empty record value.");
+            }
+
+            if (Object.prototype.hasOwnProperty.call(result, key)) {
+                throw new Error("Duplicate record key.");
+            }
+
+            const type = valueBytes[0];
+            const content = valueBytes.slice(1);
+
+            if (type === 0) {
+
+                result[key] = content;
+
+            } else if (type === 1) {
+
+                result[key] = JSON.parse(
+                    decoder.decode(content)
+                );
+
+            } else {
+
+                throw new Error(
+                    `Unknown record type: ${type}`
+                );
+
+            }
+        }
+
+        return result;
+    }
+
+
+    // =============================
+    // PUBLIC API
+    // =============================
+
+    return {
+        encrypt,
+        decrypt,
+        dumpRecord,
+        loadRecord,
+        hexToBytes,
+        bytesToHex
+    };
+
+})();
+
+</script>
+
+<script>
+
+"use strict";
+
+(() => {
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+        methods: {
+            "enc-key": "paste",
+            "enc-data": "paste",
+            "dec-key": "paste",
+            "dec-data": "paste"
+        },
+        files: {},
+        outputBytes: null,
+        outputFilename: "crypto-output.bin"
+    };
+
+    function setStatus(id, message, kind = "neutral", detail = "") {
+        const node = $(id);
+        if (!node) return;
+        node.className = `validation ${kind}`;
+        node.replaceChildren();
+
+        const left = document.createElement("span");
+        left.textContent = message;
+        const right = document.createElement("span");
+        right.textContent = detail;
+        node.append(left, right);
+    }
+
+    function setOutputStatus(message, kind = "neutral") {
+        setStatus("output-status", message, kind);
+    }
+
+    function setOutput(bytes, filename, message) {
+        const data = CryptoToolkit.bytesToHex(bytes);
+        $("output").value = data;
+        state.outputBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        state.outputFilename = filename;
+        setOutputStatus(message, "valid");
+    }
+
+    function clearOutput() {
+        $("output").value = "";
+        state.outputBytes = null;
+        setOutputStatus("");
+    }
+
+    function selectedMethod(target) {
+        return state.methods[target] || "paste";
+    }
+
+    function switchMethod(target, method) {
+        state.methods[target] = method;
+
+        document.querySelectorAll(`.method[data-target="${target}"]`).forEach((button) => {
+            button.classList.toggle("active", button.dataset.method === method);
+        });
+
+        ["text", "paste", "file"].forEach((name) => {
+            const panel = $(`${target}-${name}`);
+            if (panel) panel.classList.toggle("hidden", name !== method);
+        });
+
+        clearOutput();
+    }
+
+    function switchTab(tab) {
+        $("encrypt-panel").classList.toggle("hidden", tab !== "encrypt");
+        $("decrypt-panel").classList.toggle("hidden", tab !== "decrypt");
+
+        document.querySelectorAll(".tab").forEach((button) => {
+            button.classList.toggle("active", button.dataset.tab === tab);
+        });
+
+        clearOutput();
+    }
+
+    function updateHexStatus(inputId) {
+        const input = $(inputId);
+        const statusId = `${inputId}-status`;
+        if (!input || !$(statusId)) return;
+
+        try {
+            const bytes = CryptoToolkit.hexToBytes(input.value);
+            setStatus(
+                statusId,
+                input.value.trim() ? "Valid hexadecimal" : "Waiting for input",
+                input.value.trim() ? "valid" : "neutral",
+                `${bytes.length} bytes`
+            );
+        } catch (error) {
+            setStatus(statusId, error.message, "invalid", "");
+        }
+    }
+
+    function readSelectedFile(inputId, labelId, stateKey) {
+        const input = $(inputId);
+        input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+            state.files[stateKey] = file || null;
+            if ($(labelId)) $(labelId).textContent = file ? file.name : "";
+            clearOutput();
+        });
+    }
+
+    async function readInputBytes(target, textId) {
+        const method = selectedMethod(target);
+
+        if (method === "paste") {
+            return CryptoToolkit.hexToBytes($(target).value);
+        }
+
+        if (method === "file") {
+            const file = state.files[target];
+            if (!file) throw new Error("Please select a file.");
+            return new Uint8Array(await file.arrayBuffer());
+        }
+
+        if (method === "text") {
+            const value = $(textId).value;
+            if (!value) throw new Error("Please enter a password.");
+            return value;
+        }
+
+        throw new Error("Unsupported input method.");
+    }
+
+    async function getEncryptionKey() {
+        const method = selectedMethod("enc-key");
+
+        if (method === "text") {
+            const password = $("enc-key-text-input").value;
+            if (!password) throw new Error("Please enter a password.");
+
+            return {
+                type: "text",
+                value: password
+            };
+        }
+
+        const bytes = await readInputBytes("enc-key");
+        return {
+            type: method === "file" ? "file" : "hex",
+            value: bytes
+        };
+    }
+
+    async function getDecryptionKey() {
+        const method = selectedMethod("dec-key");
+
+        if (method === "text") {
+            const password = $("dec-key-text-input").value;
+            if (!password) throw new Error("Please enter a password.");
+            return { type: "text", value: password };
+        }
+
+        const bytes = await readInputBytes("dec-key");
+        return {
+            type: method === "file" ? "file" : "hex",
+            value: bytes
+        };
+    }
+
+    async function getContent(target) {
+        return readInputBytes(target);
+    }
+
+    async function handleEncrypt() {
+        const button = $("encrypt-button");
+        button.disabled = true;
+        button.textContent = "Encrypting…";
+        setOutputStatus("Encryption in progress…");
+
+        try {
+            const [data, keyInput] = await Promise.all([
+                getContent("enc-data"),
+                getEncryptionKey()
+            ]);
+
+            const encrypted = await CryptoToolkit.encrypt(
+                data,
+                keyInput
+            );
+
+            // Binary record format: encrypted bytes + JSON encryption metadata.
+            const recordFields = {
+                data: encrypted.data,
+                encryption: encrypted.encryption
+            };
+
+            // Preserve the source filename only for file input, when opted in.
+            if (
+                selectedMethod("enc-data") === "file" &&
+                $("include-original-filename").checked
+            ) {
+                const sourceFile = state.files["enc-data"];
+                if (sourceFile && sourceFile.name) {
+                    recordFields.filename = sourceFile.name;
+                }
+            }
+
+            const record = CryptoToolkit.dumpRecord(recordFields);
+
+            setOutput(
+                record,
+                "encrypted-data.bin",
+                `Encryption successful — ${record.length} bytes. Output is the binary record encoded as HEX.`
+            );
+        } catch (error) {
+            setOutputStatus(error.message || "Encryption failed.", "invalid");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Encrypt content →";
+        }
+    }
+
+    async function handleDecrypt() {
+        const button = $("decrypt-button");
+        button.disabled = true;
+        button.textContent = "Decrypting…";
+        setOutputStatus("Decryption in progress…");
+
+        try {
+            const [recordBytes, keyInput] = await Promise.all([
+                getContent("dec-data"),
+                getDecryptionKey()
+            ]);
+
+            const record = CryptoToolkit.loadRecord(recordBytes);
+            if (!(record.data instanceof Uint8Array)) {
+                throw new Error('Invalid encrypted record: missing binary "data" field.');
+            }
+            if (!record.encryption || typeof record.encryption !== "object") {
+                throw new Error('Invalid encrypted record: missing "encryption" metadata.');
+            }
+
+            const plaintext = await CryptoToolkit.decrypt(
+                record.data,
+                record.encryption,
+                keyInput
+            );
+
+            const decryptedFilename =
+                typeof record.filename === "string" && record.filename.trim()
+                    ? record.filename.replace(/[\\/\\0-\\x1f\\x7f]/g, "_").replace(/^\\.+$/, "decrypted-data.bin")
+                    : "decrypted-data.bin";
+
+            setOutput(
+                plaintext,
+                decryptedFilename,
+                `Decryption successful — ${plaintext.length} bytes. Output is the original binary content encoded as HEX.`
+            );
+        } catch (error) {
+            setOutputStatus(error.message || "Decryption failed.", "invalid");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Decrypt content →";
+        }
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", () => switchTab(button.dataset.tab));
+    });
+
+    document.querySelectorAll(".method").forEach((button) => {
+        button.addEventListener("click", () => {
+            switchMethod(button.dataset.target, button.dataset.method);
+        });
+    });
+
+    ["enc-key", "enc-data", "dec-key", "dec-data"].forEach((id) => {
+        $(id).addEventListener("input", () => {
+            updateHexStatus(id);
+            clearOutput();
+        });
+        updateHexStatus(id);
+    });
+
+    $("enc-key-text-input").addEventListener("input", clearOutput);
+    $("dec-key-text-input").addEventListener("input", clearOutput);
+    document.querySelectorAll(".password-toggle").forEach((button) => {
+        button.addEventListener("click", () => {
+            const input = $(button.dataset.passwordTarget);
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            button.setAttribute("aria-pressed", String(reveal));
+            button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+            button.title = reveal ? "Hide password" : "Show password";
+            input.focus();
+        });
+    });
+    readSelectedFile("enc-key-file-input", "enc-key-file-name", "enc-key");
+    readSelectedFile("enc-data-file-input", "enc-data-file-name", "enc-data");
+    readSelectedFile("dec-key-file-input", "dec-key-file-name", "dec-key");
+    readSelectedFile("dec-data-file-input", "dec-data-file-name", "dec-data");
+
+    $("encrypt-button").addEventListener("click", handleEncrypt);
+    $("decrypt-button").addEventListener("click", handleDecrypt);
+
+    $("copy-button").addEventListener("click", async () => {
+        const value = $("output").value;
+        if (!value) {
+            setOutputStatus("Nothing to copy.", "invalid");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(value);
+            setOutputStatus("HEX copied to clipboard.", "valid");
+        } catch {
+            $("output").select();
+            const copied = document.execCommand("copy");
+            setOutputStatus(
+                copied ? "HEX copied to clipboard." : "Clipboard access was denied.",
+                copied ? "valid" : "invalid"
+            );
+        }
+    });
+
+    $("download-button").addEventListener("click", () => {
+        if (!state.outputBytes) {
+            setOutputStatus("Nothing to download.", "invalid");
+            return;
+        }
+
+        const blob = new Blob([state.outputBytes], {
+            type: "application/octet-stream"
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = state.outputFilename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        setOutputStatus(`Download started: ${state.outputFilename}`, "valid");
+    });
+
+    setStatus("output-status", "Ready", "neutral", "");
+})();
+
+</script>
+
+</body>
+</html>
